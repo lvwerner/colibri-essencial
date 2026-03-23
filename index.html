@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colibri Boutique | Elegância & Autocuidado</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .bg-cream { background-color: #FDFBF9; }
+        .text-charcoal { color: #4A4540; }
+        .selection-nude::selection { background-color: #E5DACE; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #FDFBF9; }
+        ::-webkit-scrollbar-thumb { background: #D4C4B5; border-radius: 10px; }
+
+        .cart-drawer { transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .cart-overlay { transition: opacity 0.5s ease; }
+    </style>
+</head>
+<body class="bg-cream text-charcoal font-light selection-nude">
+
+    <!-- Notification Toast -->
+    <div id="notification" class="fixed top-24 right-6 z-[100] bg-white border border-[#E5DACE] shadow-xl p-4 flex items-center space-x-3 hidden animate-bounce">
+        <i data-lucide="check-circle" class="text-green-800 w-5 h-5"></i>
+        <p id="notification-text" class="text-xs uppercase tracking-widest"></p>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-6">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <button class="md:hidden" onclick="toggleMenu(true)">
+                <i data-lucide="menu"></i>
+            </button>
+            
+            <div class="hidden md:flex space-x-8 text-xs uppercase tracking-widest">
+                <a href="#produtos" class="hover:text-black transition-colors">Coleções</a>
+                <a href="#sobre" class="hover:text-black transition-colors">A Boutique</a>
+                <a href="#produtos" class="hover:text-black transition-colors">Novidades</a>
+            </div>
+
+            <div class="text-2xl md:text-3xl tracking-[0.3em] font-serif uppercase cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                Colibri
+            </div>
+
+            <div class="flex items-center space-x-5">
+                <i data-lucide="user" class="hidden md:block cursor-pointer hover:text-black w-5 h-5"></i>
+                <div class="relative cursor-pointer hidden md:block">
+                    <i id="fav-icon" data-lucide="heart" class="w-5 h-5 hover:text-black"></i>
+                    <span id="fav-count" class="absolute -top-2 -right-2 bg-red-400 text-white text-[8px] w-3.5 h-3.5 flex items-center justify-center rounded-full hidden">0</span>
+                </div>
+                <div class="relative cursor-pointer" onclick="toggleCart(true)">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-[#D4C4B5] text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full hidden">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-[60] p-10 flex flex-col items-center justify-center space-y-8 hidden">
+        <button class="absolute top-10 right-10" onclick="toggleMenu(false)">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        <a href="#produtos" onclick="toggleMenu(false)" class="text-2xl tracking-widest uppercase">Coleções</a>
+        <a href="#sobre" onclick="toggleMenu(false)" class="text-2xl tracking-widest uppercase">A Boutique</a>
+        <a href="#contato" onclick="toggleMenu(false)" class="text-2xl tracking-widest uppercase">Contato</a>
+    </div>
+
+    <!-- Cart Drawer -->
+    <div id="cart-overlay" class="fixed inset-0 z-[70] hidden opacity-0 pointer-events-none cart-overlay">
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-sm" onclick="toggleCart(false)"></div>
+        <div id="cart-drawer" class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl translate-x-full cart-drawer">
+            <div class="p-8 h-full flex flex-col">
+                <div class="flex justify-between items-center mb-10">
+                    <h2 class="text-xl font-serif uppercase tracking-widest">Sua Bag</h2>
+                    <button onclick="toggleCart(false)"><i data-lucide="x"></i></button>
+                </div>
+
+                <div id="cart-items" class="flex-grow overflow-y-auto space-y-6 pr-2">
+                    <!-- Items injected here -->
+                </div>
+
+                <div id="cart-footer" class="pt-8 border-t border-[#F3EEEA] hidden">
+                    <div class="flex justify-between items-end mb-6">
+                        <p class="text-xs uppercase tracking-widest text-[#B4ADA5]">Total Estimado</p>
+                        <p id="cart-total" class="text-xl font-serif">R$ 0,00</p>
+                    </div>
+                    <button class="w-full py-4 bg-[#4A4540] text-white uppercase tracking-widest text-xs hover:bg-black transition-all">
+                        Finalizar Compra
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=2000" alt="Empoderamento" class="w-full h-full object-cover brightness-95">
+            <div class="absolute inset-0 bg-gradient-to-r from-white/40 via-transparent to-transparent"></div>
+        </div>
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-2xl">
+                <span class="inline-block text-xs uppercase tracking-[0.5em] mb-4 text-[#6B645E]">Elegância em cada detalhe</span>
+                <h1 class="text-5xl md:text-7xl font-serif mb-6 leading-tight">A extensão da sua <br><span class="italic">melhor versão.</span></h1>
+                <p class="text-lg mb-10 max-w-md leading-relaxed opacity-80">Desenhada para a mulher que compreende que o estilo é o toque final do seu ritual de autocuidado.</p>
+                <a href="#produtos" class="inline-flex items-center px-10 py-4 bg-[#4A4540] text-white uppercase tracking-widest text-xs hover:bg-black transition-all group">
+                    Explorar Coleção
+                    <i data-lucide="arrow-right" class="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="sobre" class="py-24 bg-white border-y border-[#F3EEEA]">
+        <div class="container mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div class="relative group overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&q=80&w=800" alt="Boutique & Salon" class="w-full h-[600px] object-cover transition-transform duration-700 group-hover:scale-105">
+                <div class="absolute bottom-8 left-8 bg-white/80 backdrop-blur p-6 max-w-xs shadow-sm">
+                    <p class="text-sm italic">"Sair do salão impecável e encontrar o look que coroa sua confiança."</p>
+                </div>
+            </div>
+            <div class="space-y-8">
+                <h2 class="text-3xl md:text-4xl font-serif leading-snug">O encontro perfeito entre beleza e estilo.</h2>
+                <div class="w-12 h-[1px] bg-[#D4C4B5]"></div>
+                <p class="text-lg leading-relaxed text-[#6B645E]">A Colibri nasceu para as mulheres que não abrem mão da excelência. Situada em Joinville, anexa a um espaço de beleza, oferecemos uma curadoria de peças que traduzem o seu empoderamento.</p>
+                <div class="grid grid-cols-2 gap-8 pt-6">
+                    <div>
+                        <h4 class="font-serif text-xl mb-2">Minimalismo</h4>
+                        <p class="text-xs uppercase tracking-wider opacity-60">Design Atemporal</p>
+                    </div>
+                    <div>
+                        <h4 class="font-serif text-xl mb-2">Confiança</h4>
+                        <p class="text-xs uppercase tracking-wider opacity-60">Poder Feminino</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="produtos" class="py-24">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-end mb-16">
+                <div>
+                    <span class="text-xs uppercase tracking-[0.4em] mb-2 block">Curadoria exclusiva</span>
+                    <h2 class="text-4xl font-serif">Peças Selecionadas</h2>
+                </div>
+            </div>
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                <!-- Products injected here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contato" class="bg-[#1A1816] text-[#A8A199] py-20 px-6">
+        <div class="container mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div>
+                <h2 class="text-2xl tracking-[0.3em] font-serif uppercase text-white mb-6">Colibri</h2>
+                <p class="text-sm mb-8">A boutique onde a sofisticação encontra o autocuidado.</p>
+                <div class="flex space-x-4">
+                    <a href="https://www.instagram.com/colibriessencial/" target="_blank" class="hover:text-white"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                    <a href="#" class="hover:text-white"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-white text-xs uppercase tracking-widest mb-6">Coleções</h4>
+                <ul class="space-y-4 text-sm">
+                    <li><a href="#produtos" class="hover:text-white">Novidades</a></li>
+                    <li><a href="#produtos" class="hover:text-white">Alfaiataria</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white text-xs uppercase tracking-widest mb-6">Atendimento</h4>
+                <ul class="space-y-4 text-sm">
+                    <li><a href="#" class="hover:text-white">Fale Conosco</a></li>
+                    <li><a href="#" class="hover:text-white">Guia de Tamanhos</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white text-xs uppercase tracking-widest mb-6">Localização</h4>
+                <div class="flex items-start space-x-3 text-sm">
+                    <i data-lucide="map-pin" class="w-5 h-5 mt-0.5"></i>
+                    <div>
+                        <p>R. Colibri, 43 - Costa e Silva</p>
+                        <p>Joinville - SC, 89220-210</p>
+                        <p class="mt-2 text-xs opacity-60">Anexo ao Espaço de Beleza</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container mx-auto mt-20 pt-8 border-t border-white/5 text-center text-[10px] uppercase tracking-[0.2em] opacity-50">
+            © 2024 COLIBRI BOUTIQUE. TODOS OS DIREITOS RESERVADOS.
+        </div>
+    </footer>
+
+    <script>
+        // Configuração de Dados
+        const products = [
+            { id: 1, name: "Vestido Midi Seda Champagne", price: 489.00, category: "Elegance", image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&q=80&w=800" },
+            { id: 2, name: "Blazer Alfaiataria Nude", price: 560.00, category: "Office", image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800" },
+            { id: 3, name: "Conjunto Linho Soft Blue", price: 425.00, category: "Casual Chic", image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=800" },
+            { id: 4, name: "Pantaloona Off-White Premium", price: 389.00, category: "Essential", image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&q=80&w=800" }
+        ];
+
+        let cart = [];
+        let favorites = [];
+
+        // Inicialização
+        function init() {
+            lucide.createIcons();
+            renderProducts();
+            
+            window.addEventListener('scroll', () => {
+                const navbar = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-white/95', 'backdrop-blur-md', 'shadow-sm');
+                    navbar.classList.remove('py-6');
+                    navbar.classList.add('py-4');
+                } else {
+                    navbar.classList.remove('bg-white/95', 'backdrop-blur-md', 'shadow-sm');
+                    navbar.classList.add('py-6');
+                    navbar.classList.remove('py-4');
+                }
+            });
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="group relative">
+                    <div class="relative overflow-hidden aspect-[3/4] mb-4 bg-[#F3EEEA]">
+                        <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute top-4 right-4 z-10">
+                            <button onclick="toggleFavorite(${p.id})" class="p-2 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white transition-colors">
+                                <i data-lucide="heart" class="w-4 h-4 ${favorites.includes(p.id) ? 'fill-red-400 text-red-400' : ''}"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-white/40 backdrop-blur-sm p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500">
+                            <button onclick="addToCart(${p.id})" class="w-full py-3 bg-[#4A4540] text-white text-[10px] uppercase tracking-widest hover:bg-black transition-colors">
+                                Adicionar à Bag
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] uppercase tracking-widest text-[#B4ADA5] mb-1">${p.category}</span>
+                        <h3 class="text-sm mb-2 group-hover:text-black transition-colors">${p.name}</h3>
+                        <p class="font-medium text-sm tracking-wide">R$ ${p.price.toFixed(2)}</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function toggleCart(open) {
+            const overlay = document.getElementById('cart-overlay');
+            const drawer = document.getElementById('cart-drawer');
+            if(open) {
+                overlay.classList.remove('hidden', 'pointer-events-none');
+                setTimeout(() => {
+                    overlay.classList.add('opacity-100');
+                    drawer.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                overlay.classList.remove('opacity-100');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    overlay.classList.add('hidden', 'pointer-events-none');
+                }, 500);
+            }
+        }
+
+        function toggleMenu(open) {
+            document.getElementById('mobile-menu').classList.toggle('hidden', !open);
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push({...product, cartId: Math.random()});
+            updateCartUI();
+            showNotification(`${product.name} adicionado!`);
+        }
+
+        function removeFromCart(cartId) {
+            cart = cart.filter(item => item.cartId !== cartId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const count = document.getElementById('cart-count');
+            count.innerText = cart.length;
+            count.classList.toggle('hidden', cart.length === 0);
+
+            const container = document.getElementById('cart-items');
+            const footer = document.getElementById('cart-footer');
+            
+            if(cart.length === 0) {
+                container.innerHTML = `<div class="h-full flex flex-col items-center justify-center opacity-40 py-20"><i data-lucide="shopping-bag" class="w-12 h-12 mb-4"></i><p class="uppercase tracking-widest text-xs">Sua sacola está vazia</p></div>`;
+                footer.classList.add('hidden');
+            } else {
+                footer.classList.remove('hidden');
+                container.innerHTML = cart.map(item => `
+                    <div class="flex space-x-4 animate-in fade-in duration-300">
+                        <img src="${item.image}" class="w-20 h-24 object-cover">
+                        <div class="flex-grow">
+                            <p class="text-[10px] uppercase tracking-widest text-[#B4ADA5]">${item.category}</p>
+                            <h3 class="text-sm font-medium">${item.name}</h3>
+                            <p class="text-sm mt-1">R$ ${item.price.toFixed(2)}</p>
+                        </div>
+                        <button onclick="removeFromCart(${item.cartId})" class="text-[#B4ADA5] hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                `).join('');
+                
+                const total = cart.reduce((acc, i) => acc + i.price, 0);
+                document.getElementById('cart-total').innerText = `R$ ${total.toFixed(2)}`;
+            }
+            lucide.createIcons();
+        }
+
+        function toggleFavorite(id) {
+            if(favorites.includes(id)) {
+                favorites = favorites.filter(f => f !== id);
+            } else {
+                favorites.push(id);
+            }
+            const favCount = document.getElementById('fav-count');
+            favCount.innerText = favorites.length;
+            favCount.classList.toggle('hidden', favorites.length === 0);
+            renderProducts();
+        }
+
+        function showNotification(text) {
+            const el = document.getElementById('notification');
+            document.getElementById('notification-text').innerText = text;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
